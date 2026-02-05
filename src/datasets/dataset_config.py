@@ -1,10 +1,10 @@
 from os.path import join
 
-_BASE_DATA_PATH = "/home/tung-trong/research/FACIL_server/data"
+_BASE_DATA_PATH = r'D:\archive (3)\content\Pill_Base_Texture'
 
 dataset_config = {
     'pill_base_x':{
-        'path': join(_BASE_DATA_PATH, 'Pill_Base_X'),
+        'path': _BASE_DATA_PATH,  # Points directly to Pill_Base_Texture
         'resize': (256, 256), 
         'pad': None,
         'crop': None,
@@ -12,7 +12,7 @@ dataset_config = {
         'normalize': ((0.4550, 0.5239, 0.5653), (0.2460, 0.2446, 0.2252))
     },
     'pill_base_x_true_norm':{
-        'path': join(_BASE_DATA_PATH, 'Pill_Base_X'),
+        'path': _BASE_DATA_PATH,  # Points directly to Pill_Base_Texture
         'resize': (256, 256), 
         'pad': None,
         'crop': None,
@@ -21,7 +21,7 @@ dataset_config = {
     },
     'pill_base_x_multistream':{
         'path':{
-            'rgb': join(_BASE_DATA_PATH, 'Pill_Base_X'),
+            'rgb': _BASE_DATA_PATH,  # Points directly to Pill_Base_Texture
             'edge': join(_BASE_DATA_PATH, 'Pill_Base_Edge')
         },
         'resize': (256, 256), 
@@ -43,7 +43,7 @@ dataset_config = {
     }, 
     'pill_base_x_multistream_true_norm':{
         'path':{
-            'rgb': join(_BASE_DATA_PATH, 'Pill_Base_X'),
+            'rgb': _BASE_DATA_PATH,  # Points directly to Pill_Base_Texture (contains train/, test/, train.txt, test.txt)
             'edge': join(_BASE_DATA_PATH, 'Pill_Base_Edge')
         },
         'resize': (256, 256), 

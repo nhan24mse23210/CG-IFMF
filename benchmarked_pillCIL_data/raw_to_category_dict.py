@@ -21,28 +21,36 @@ def to_categorical_json(path_data_ori, mode):
         full_json_name = osp.join(ori_label_path, json_name)
         
         # read json data
+        # NOTE: For your dataset, each JSON file is a LIST of box dicts:
+        # [{"x": ..., "y": ..., "h": ..., "w": ..., "label": 64}, ...]
         with open(full_json_name, 'r') as fp:
-            json_data = json.load(fp)
+            boxes_info = json.load(fp)
 
-        img_name = json_data['path']
-        boxes_info = json_data['boxes']
+        # infer image name from json filename (e.g. 0001.json -> 0001.jpg)
+        base_name = osp.splitext(json_name)[0]
+        img_name = base_name + ".jpg"
 
         full_img_name = osp.join(ori_img_path, img_name)
         
-        # test box coordinates
+        # iterate over all boxes in this image
         for index, box in enumerate(boxes_info):
-            xmin, xmax, ymin, ymax = box["x"], box["x"] + box["w"],\
-                                        box["y"], box["y"] + box["h"]
-            
-            label = box['label']
-            label = label.replace(' ', '*')
+            xmin, xmax = box["x"], box["x"] + box["w"]
+            ymin, ymax = box["y"], box["y"] + box["h"]
+
+            # enforce size constraint 64x64
+            if box["w"] < 64 or box["h"] < 64:
+                continue
+
+            # your labels are numeric (e.g. 64) -> convert to string key
+            label = str(box['label'])
 
             if label not in json_category_save:
                 json_category_save[label] = []
 
-            instance_add = {}
-            instance_add['path_img'] = full_img_name
-            instance_add['bbox'] = [xmin, xmax, ymin, ymax]
+            instance_add = {
+                'path_img': full_img_name,
+                'bbox': [xmin, xmax, ymin, ymax],
+            }
 
             json_category_save[label].append(instance_add)
     
@@ -52,8 +60,8 @@ def to_categorical_json(path_data_ori, mode):
         json.dump(json_category_save, fp, indent=4)
 
 if __name__ == '__main__':
-    path_train = '/home/tung/Tung/research/full_data_pill/train'
-    path_test = '/home/tung/Tung/research/full_data_pill/test'
+    path_train = r'D:\archive (3)\content\dataset\train\pill'
+    path_test  = r'D:\archive (3)\content\dataset\test\pill'
 
     # prepare train
     to_categorical_json(path_train, 'train')

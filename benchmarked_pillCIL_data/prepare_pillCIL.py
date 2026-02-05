@@ -8,7 +8,7 @@ import cv2
 import copy
 import json
 
-des_path = '/home/tung/Tung/research/Open-Pill/FACIL/data/Pill_Large'
+des_path = r'D:\archive\pill'
 if os.path.isdir(des_path) is False:
     os.mkdir(des_path)
 
@@ -88,8 +88,8 @@ def prepare_data_CIL_pill(path_data_ori, mode):
 
 
 if __name__ == '__main__':
-    path_train = '/home/tung/Tung/research/full_data_pill/train'
-    path_test = '/home/tung/Tung/research/full_data_pill/test'
+    path_train = r'D:\archive (3)\content\dataset\train\pill'
+    path_test  = r'D:\archive (3)\content\dataset\test\pill'
 
     # prepare train
     prepare_data_CIL_pill(path_train, 'train')

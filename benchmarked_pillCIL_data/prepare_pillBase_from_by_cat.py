@@ -9,12 +9,12 @@ import copy
 import pdb
 import json
 
-alpha = 0
-beta = 120
+alpha = 10   # minimum samples per category
+beta = 1000000  # effectively no upper cap
 
 # des_path_rgb = '/home/tung/Tung/research/Open-Pill/FACIL/data/Pill_Base_X'
 # des_path_edge = '/home/tung/Tung/research/Open-Pill/FACIL/data/Pill_Base_Edge'
-des_path_texture = '/home/tung/Tung/research/Open-Pill/FACIL/data/Pill_Base_Texture'
+des_path_texture = r"D:\archive (3)\content\Pill_Base_Texture"
 # if os.path.isdir(des_path_rgb) is False:
 #     os.mkdir(des_path_rgb)
 
@@ -121,29 +121,20 @@ def prepare_data_CIL_pill(path_json_by_cat, mode, list_ok_categories):
             bbox = sample_cat['bbox']
             [xmin, xmax, ymin, ymax] = bbox
 
-            # img = cv2.imread(path_img)
-            # single_pill = img[ymin:ymax, xmin:xmax]
-            full_name_img_write = cat + "_" + path_img.split("/")[-1].split('.')[0] + "-"+str(idx)+".jpg"
+            # read full image and crop the pill region
+            img = cv2.imread(path_img)
+            if img is None:
+                # skip if image path is invalid
+                continue
+            single_pill = img[ymin:ymax, xmin:xmax]
+
+            base_name = osp.splitext(osp.basename(path_img))[0]
+            full_name_img_write = cat + "_" + base_name + "-"+str(idx)+".jpg"
             
-            # full_path_img_write_rgb = osp.join(des_img_path_rgb, full_name_img_write)
-            # full_path_img_write_edge = osp.join(des_img_path_edge, full_name_img_write)
             full_path_img_write_texture = osp.join(des_img_path_texture, full_name_img_write)
 
-            # write rgb
-            # cv2.imwrite(full_path_img_write_rgb, single_pill)
-            # str_item_txt_rgb += full_path_img_write_rgb + " " + str(list_ok_categories.index(cat)) + '\n'
-
-            # img_gray = cv2.cvtColor(single_pill, cv2.COLOR_BGR2GRAY)
-            # img_blur = cv2.GaussianBlur(img_gray, (9,9), 0)
-
-            # edge_img = cv2.Canny(image=img_blur, threshold1=20, threshold2=50)
-            
-            # # write edge 
-            # # cv2.imwrite(full_path_img_write_edge, edge_img)
-            # # str_item_txt_edge += full_path_img_write_edge + " " + str(list_ok_categories.index(cat)) + '\n'
-
-            # # write texture
-            # cv2.imwrite(full_path_img_write_texture, img_gray-img_blur)
+            # save RGB crop (will be used as input for histogram computation later)
+            cv2.imwrite(full_path_img_write_texture, single_pill)
             str_item_txt_texture += full_path_img_write_texture + " " + str(list_ok_categories.index(cat)) + '\n'
 
 
@@ -160,8 +151,8 @@ def prepare_data_CIL_pill(path_json_by_cat, mode, list_ok_categories):
 
 
 if __name__ == '__main__':
-    path_by_cat_train = '/home/tung/Tung/research/Open-Pill/FACIL/benchmarked_pillCIL_data/by_category_train.json'
-    path_by_cat_test = '/home/tung/Tung/research/Open-Pill/FACIL/benchmarked_pillCIL_data/by_category_test.json'
+    path_by_cat_train = r"D:\Project\CG-IMIF\benchmarked_pillCIL_data\by_category_train.json"
+    path_by_cat_test = r"D:\Project\CG-IMIF\benchmarked_pillCIL_data\by_category_test.json"
     
     # find all satisfied categories
     list_ok_categories = find_dropped_cat(path_by_cat_train)

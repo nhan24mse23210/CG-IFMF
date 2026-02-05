@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 import pdb
 from torch.utils.data import Dataset
-import IPython
+# import IPython  # Commented out - only used in commented debug lines
 
 class BaseDataset(Dataset):
     """Characterizes a dataset for PyTorch -- this dataset pre-loads all paths in memory"""
@@ -468,9 +468,26 @@ def get_data_multistream_his(path, num_tasks, nc_first_task, validation, shuffle
     is_multistream_data = False
 
     if not isinstance(path, dict):
-        # read filenames and labels
-        trn_lines = np.loadtxt(os.path.join(path, 'train.txt'), dtype=str)
-        tst_lines = np.loadtxt(os.path.join(path, 'test.txt'), dtype=str)
+        # read filenames and labels - handle paths with spaces by splitting on last space only
+        trn_lines = []
+        with open(os.path.join(path, 'train.txt'), 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    parts = line.rsplit(' ', 1)  # Split on last space only
+                    if len(parts) == 2:
+                        trn_lines.append(parts)
+        trn_lines = np.array(trn_lines, dtype=str)
+        
+        tst_lines = []
+        with open(os.path.join(path, 'test.txt'), 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    parts = line.rsplit(' ', 1)  # Split on last space only
+                    if len(parts) == 2:
+                        tst_lines.append(parts)
+        tst_lines = np.array(tst_lines, dtype=str)
 
     else:
         # pill multistream data
@@ -478,8 +495,26 @@ def get_data_multistream_his(path, num_tasks, nc_first_task, validation, shuffle
 
         # both txt must be the same
         tmp = path['rgb']
-        trn_lines = np.loadtxt(os.path.join(tmp, 'train.txt'), dtype=str)
-        tst_lines = np.loadtxt(os.path.join(tmp, 'test.txt'), dtype=str)
+        # Read lines and split only on last space (to handle paths with spaces)
+        trn_lines = []
+        with open(os.path.join(tmp, 'train.txt'), 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    parts = line.rsplit(' ', 1)  # Split on last space only
+                    if len(parts) == 2:
+                        trn_lines.append(parts)
+        trn_lines = np.array(trn_lines, dtype=str)
+        
+        tst_lines = []
+        with open(os.path.join(tmp, 'test.txt'), 'r') as f:
+            for line in f:
+                line = line.strip()
+                if line:
+                    parts = line.rsplit(' ', 1)  # Split on last space only
+                    if len(parts) == 2:
+                        tst_lines.append(parts)
+        tst_lines = np.array(tst_lines, dtype=str)
 
     
     # IPython.embed()

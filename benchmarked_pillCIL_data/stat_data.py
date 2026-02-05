@@ -77,8 +77,8 @@ def stat_data(path_data_ori, mode):
 
 
 if __name__ == '__main__':
-    path_train = '/home/tung/Tung/research/full_data_pill/train'
-    path_test = '/home/tung/Tung/research/full_data_pill/test'
+    path_train = r'D:\archive (3)\content\dataset\train\pill'
+    path_test  = r'D:\archive (3)\content\dataset\test\pill'
 
     
     stat_data(path_train, 'train')
